@@ -50,7 +50,7 @@ Port (
     PANEL_F_O_1     : out   std_logic;
     PANEL_F_RESET   : out   std_logic; -- not driven
     PANEL_F_INT     : in    std_logic; -- not read
-    PANEL_F_OE      : out   std_logic; -- not driven
+    --PANEL_F_OE      : out   std_logic; -- not driven
     PANEL_F_SPARE_0 : inout std_logic; -- used as TEMP_CTRL on DIO board
     PANEL_F_SPARE_1 : inout std_logic;
     PANEL_F_SPARE_2 : inout std_logic;
@@ -173,6 +173,8 @@ signal sysclk : std_logic;
 signal EXT_CLK : std_logic;
 
 signal clk62p5 : std_logic;
+
+signal dio_tri_en : std_logic := '1';
 
 signal enc_tri_en : std_logic := '1';
 
@@ -365,14 +367,14 @@ encoder_vio : enc_vio
 
 -- Tri-state bidir I/Os
 
-PANEL_F_IO_0 <= 'Z';
-PANEL_F_IO_1 <= 'Z';
-PANEL_F_IO_2 <= 'Z';
-PANEL_F_IO_3 <= 'Z';
-PANEL_F_IO_4 <= 'Z';
-PANEL_F_IO_5 <= 'Z';
-PANEL_F_IO_6 <= 'Z';
-PANEL_F_IO_7 <= 'Z';
+PANEL_F_IO_0 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_1 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_2 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_3 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_4 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_5 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_6 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_IO_7 <= 'Z' when dio_tri_en = '1' else EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
 
 PANEL_F_SPARE_0 <= 'Z';
 PANEL_F_SPARE_1 <= 'Z';
@@ -464,8 +466,10 @@ PANEL_F_I_1_ctr: entity work.freq_counter
         freq_out => PANEL_F_I_1_freq
         );
         
-PANEL_F_O_0 <= EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
-PANEL_F_O_1 <= EXT_CLK when PANEL_F_O_1_sel = '1' else clk62p5;
+--PANEL_F_O_0 <= EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+--PANEL_F_O_1 <= EXT_CLK when PANEL_F_O_1_sel = '1' else clk62p5;
+PANEL_F_O_0 <= 'Z';
+PANEL_F_O_1 <= 'Z';
 
 
 dio_board_vio : dio_vio
@@ -491,7 +495,7 @@ dio_board_vio : dio_vio
     probe_in17(0) => PANEL_F_SPARE_7,
     probe_in18(0) => PANEL_F_SPARE_8,
     probe_out0(0) => PANEL_F_O_0_sel,
-    probe_out1(0) => PANEL_F_O_1_sel    
+    probe_out1(0) => dio_tri_en    
   );
   
 ----------------------------------------------
@@ -604,8 +608,11 @@ LVDS1_ctr: entity work.freq_counter
  
 PANEL_F_DO_0 <= EXT_CLK when PANEL_F_DO_0_sel = '1' else clk62p5;
 PANEL_F_DO_1 <= EXT_CLK when PANEL_F_DO_1_sel = '1' else clk62p5;
-LVDS0_D <= EXT_CLK when LVDS0_sel = '1' else clk62p5;
-LVDS1_D <= EXT_CLK when LVDS1_sel = '1' else clk62p5;
+--LVDS0_D <= EXT_CLK when LVDS0_sel = '1' else clk62p5;
+--LVDS1_D <= EXT_CLK when LVDS1_sel = '1' else clk62p5;
+LVDS0_D <= 'Z';
+LVDS1_D <= 'Z';
+
 
 io1V8_vio_inst : io1V8_vio
 PORT MAP (
@@ -752,7 +759,7 @@ clk20_ctr: entity work.freq_counter
         refclk => sysclk,
         test_clock => CLK20_VCXO,
         freq_out => clk20_freq
-        );    
+);    
         
  clk_vio_inst : clock_vio
   PORT MAP (
