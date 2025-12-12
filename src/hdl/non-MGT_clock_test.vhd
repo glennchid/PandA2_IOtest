@@ -8,6 +8,7 @@ entity non_MGT_clock_test is
     Port ( sysclk : in STD_LOGIC;
            testclk_p : in STD_LOGIC;
            testclk_n : in STD_LOGIC;
+           clk_o     : out STD_LOGIC;
            freq_o : out STD_LOGIC_VECTOR (31 downto 0));
 end non_MGT_clock_test;
 
@@ -16,6 +17,8 @@ architecture Behavioral of non_MGT_clock_test is
 signal ibuf_out : std_logic;
 
 begin
+
+clk_o <= ibuf_out;
 
 IBUFDS_inst : IBUFDS
    port map (

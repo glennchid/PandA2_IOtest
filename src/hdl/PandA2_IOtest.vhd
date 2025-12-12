@@ -170,6 +170,10 @@ architecture Behavioral of PandA2_IOtest is
 
 signal sysclk : std_logic;
 
+signal EXT_CLK : std_logic;
+
+signal clk62p5 : std_logic;
+
 signal enc_tri_en : std_logic := '1';
 
 signal AENC1_sig        : std_logic;
@@ -196,26 +200,6 @@ signal Z_DATAENC5_sig   : std_logic;
 signal Z_DATAENC6_sig   : std_logic;
 signal Z_DATAENC7_sig   : std_logic;
 signal Z_DATAENC8_sig   : std_logic;
-
-signal dio_tri_en : std_logic := '1';
-
-signal PANEL_F_IO_0_sig     : std_logic;
-signal PANEL_F_IO_1_sig     : std_logic;
-signal PANEL_F_IO_2_sig     : std_logic;
-signal PANEL_F_IO_3_sig     : std_logic;
-signal PANEL_F_IO_4_sig     : std_logic;
-signal PANEL_F_IO_5_sig     : std_logic;
-signal PANEL_F_IO_6_sig     : std_logic;
-signal PANEL_F_IO_7_sig     : std_logic;
-signal PANEL_F_SPARE_0_sig  : std_logic;
-signal PANEL_F_SPARE_1_sig  : std_logic;
-signal PANEL_F_SPARE_2_sig  : std_logic;
-signal PANEL_F_SPARE_3_sig  : std_logic;
-signal PANEL_F_SPARE_4_sig  : std_logic;
-signal PANEL_F_SPARE_5_sig  : std_logic;
-signal PANEL_F_SPARE_6_sig  : std_logic;
-signal PANEL_F_SPARE_7_sig  : std_logic;
-signal PANEL_F_SPARE_8_sig  : std_logic;
 
 signal tp_tri_en : std_logic := '1';
 
@@ -250,11 +234,44 @@ signal ext_clk_freq     : std_logic_vector(31 downto 0);
 signal wr_clk_freq      : std_logic_vector(31 downto 0);
 signal clk20_freq       : std_logic_vector(31 downto 0);
 
+signal PANEL_F_DI_0_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_DI_1_freq : std_logic_vector(31 downto 0);
+signal LVDS0_freq : std_logic_vector(31 downto 0);
+signal LVDS1_freq : std_logic_vector(31 downto 0);
+
+signal PANEL_F_DO_0_sel : std_logic;
+signal PANEL_F_DO_1_sel : std_logic;
+signal LVDS0_sel : std_logic;
+signal LVDS1_sel : std_logic;
+
+signal PANEL_F_IO_0_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_1_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_2_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_3_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_4_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_5_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_6_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_IO_7_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_I_0_freq : std_logic_vector(31 downto 0);
+signal PANEL_F_I_1_freq : std_logic_vector(31 downto 0);
+
+signal PANEL_F_O_0_sel : std_logic;
+signal PANEL_F_O_1_sel : std_logic;
+
+
 begin
 
 -- Bring in 125 MHz fabric clock from the PS
 ps_inst: entity work.barePS_wrapper
 port map (pl_clk0_0 => sysclk);
+
+-- Create 62.5MHz fabric clock (for output only)
+process(sysclk)
+begin
+    if rising_edge(sysclk) then
+        clk62p5 <= not clk62p5;
+    end if;
+end process;
 
 ----------------------------------------------
 -- Encoder Board
@@ -348,38 +365,122 @@ encoder_vio : enc_vio
 
 -- Tri-state bidir I/Os
 
-PANEL_F_IO_0 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_0_sig;
-PANEL_F_IO_1 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_1_sig;
-PANEL_F_IO_2 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_2_sig;
-PANEL_F_IO_3 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_3_sig;
-PANEL_F_IO_4 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_4_sig;
-PANEL_F_IO_5 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_5_sig;
-PANEL_F_IO_6 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_6_sig;
-PANEL_F_IO_7 <= 'Z' when dio_tri_en = '1' else PANEL_F_IO_7_sig;
+PANEL_F_IO_0 <= 'Z';
+PANEL_F_IO_1 <= 'Z';
+PANEL_F_IO_2 <= 'Z';
+PANEL_F_IO_3 <= 'Z';
+PANEL_F_IO_4 <= 'Z';
+PANEL_F_IO_5 <= 'Z';
+PANEL_F_IO_6 <= 'Z';
+PANEL_F_IO_7 <= 'Z';
 
-PANEL_F_SPARE_0 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_0_sig;
-PANEL_F_SPARE_1 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_1_sig;
-PANEL_F_SPARE_2 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_2_sig;
-PANEL_F_SPARE_3 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_3_sig;
-PANEL_F_SPARE_4 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_4_sig;
-PANEL_F_SPARE_5 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_5_sig;
-PANEL_F_SPARE_6 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_6_sig;
-PANEL_F_SPARE_7 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_7_sig;
-PANEL_F_SPARE_8 <= 'Z' when dio_tri_en = '1' else PANEL_F_SPARE_8_sig;
+PANEL_F_SPARE_0 <= 'Z';
+PANEL_F_SPARE_1 <= 'Z';
+PANEL_F_SPARE_2 <= 'Z';
+PANEL_F_SPARE_3 <= 'Z';
+PANEL_F_SPARE_4 <= 'Z';
+PANEL_F_SPARE_5 <= 'Z';
+PANEL_F_SPARE_6 <= 'Z';
+PANEL_F_SPARE_7 <= 'Z';
+PANEL_F_SPARE_8 <= 'Z';
+
+PANEL_F_IO_0_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_0,
+        freq_out => PANEL_F_IO_0_freq
+        );
+        
+ PANEL_F_IO_1_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_1,
+        freq_out => PANEL_F_IO_1_freq
+        );
+               
+PANEL_F_IO_2_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_2,
+        freq_out => PANEL_F_IO_2_freq
+        );
+        
+ PANEL_F_IO_3_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_3,
+        freq_out => PANEL_F_IO_3_freq
+        );
+        
+PANEL_F_IO_4_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_4,
+        freq_out => PANEL_F_IO_4_freq
+        );
+        
+PANEL_F_IO_5_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_5,
+        freq_out => PANEL_F_IO_5_freq
+        );
+        
+PANEL_F_IO_6_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_6,
+        freq_out => PANEL_F_IO_6_freq
+        );    
+        
+PANEL_F_IO_7_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_IO_7,
+        freq_out => PANEL_F_IO_7_freq
+        );
+        
+PANEL_F_I_0_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_I_0,
+        freq_out => PANEL_F_I_0_freq
+        );
+        
+PANEL_F_I_1_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_I_1,
+        freq_out => PANEL_F_I_1_freq
+        );
+        
+PANEL_F_O_0 <= EXT_CLK when PANEL_F_O_0_sel = '1' else clk62p5;
+PANEL_F_O_1 <= EXT_CLK when PANEL_F_O_1_sel = '1' else clk62p5;
+
 
 dio_board_vio : dio_vio
   PORT MAP (
     clk => sysclk,
-    probe_in0(0) => PANEL_F_IO_0,
-    probe_in1(0) => PANEL_F_IO_1,
-    probe_in2(0) => PANEL_F_IO_2,
-    probe_in3(0) => PANEL_F_IO_3,
-    probe_in4(0) => PANEL_F_IO_4,
-    probe_in5(0) => PANEL_F_IO_5,
-    probe_in6(0) => PANEL_F_IO_6,
-    probe_in7(0) => PANEL_F_IO_7,
-    probe_in8(0) => PANEL_F_I_0,
-    probe_in9(0) => PANEL_F_I_1,
+    probe_in0 => PANEL_F_IO_0_freq,
+    probe_in1 => PANEL_F_IO_1_freq,
+    probe_in2 => PANEL_F_IO_2_freq,
+    probe_in3 => PANEL_F_IO_3_freq,
+    probe_in4 => PANEL_F_IO_4_freq,
+    probe_in5 => PANEL_F_IO_5_freq,
+    probe_in6 => PANEL_F_IO_6_freq,
+    probe_in7 => PANEL_F_IO_7_freq,
+    probe_in8 => PANEL_F_I_0_freq,
+    probe_in9 => PANEL_F_I_1_freq,
     probe_in10(0) => PANEL_F_SPARE_0,
     probe_in11(0) => PANEL_F_SPARE_1,
     probe_in12(0) => PANEL_F_SPARE_2,
@@ -389,26 +490,8 @@ dio_board_vio : dio_vio
     probe_in16(0) => PANEL_F_SPARE_6,
     probe_in17(0) => PANEL_F_SPARE_7,
     probe_in18(0) => PANEL_F_SPARE_8,
-    probe_out0(0) => dio_tri_en,
-    probe_out1(0) => PANEL_F_IO_0_sig,
-    probe_out2(0) => PANEL_F_IO_1_sig,
-    probe_out3(0) => PANEL_F_IO_2_sig,
-    probe_out4(0) => PANEL_F_IO_3_sig,
-    probe_out5(0) => PANEL_F_IO_4_sig,
-    probe_out6(0) => PANEL_F_IO_5_sig,
-    probe_out7(0) => PANEL_F_IO_6_sig,
-    probe_out8(0) => PANEL_F_IO_7_sig,
-    probe_out9(0) => PANEL_F_O_0,
-    probe_out10(0) => PANEL_F_O_1,
-    probe_out11(0) => PANEL_F_SPARE_0_sig,
-    probe_out12(0) => PANEL_F_SPARE_1_sig,
-    probe_out13(0) => PANEL_F_SPARE_2_sig,
-    probe_out14(0) => PANEL_F_SPARE_3_sig,
-    probe_out15(0) => PANEL_F_SPARE_4_sig,
-    probe_out16(0) => PANEL_F_SPARE_5_sig,
-    probe_out17(0) => PANEL_F_SPARE_6_sig,
-    probe_out18(0) => PANEL_F_SPARE_7_sig,
-    probe_out19(0) => PANEL_F_SPARE_8_sig
+    probe_out0(0) => PANEL_F_O_0_sel,
+    probe_out1(0) => PANEL_F_O_1_sel    
   );
   
 ----------------------------------------------
@@ -486,20 +569,57 @@ PANEL_F_DO_1_OBUFDS : OBUFDS
       I => PANEL_F_DO_1 
    ); 
 
+PANEL_F_DI_0_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_DI_0,
+        freq_out => PANEL_F_DI_0_freq
+        );
+        
+        
+PANEL_F_DI_1_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => PANEL_F_DI_1,
+        freq_out => PANEL_F_DI_1_freq
+        );
+        
+LVDS0_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => LVDS0_R,
+        freq_out => LVDS0_freq
+        );
+        
+LVDS1_ctr: entity work.freq_counter
+    port map(
+        reset => '0',
+        refclk => sysclk,
+        test_clock => LVDS1_R,
+        freq_out => LVDS1_freq
+        );
  
+PANEL_F_DO_0 <= EXT_CLK when PANEL_F_DO_0_sel = '1' else clk62p5;
+PANEL_F_DO_1 <= EXT_CLK when PANEL_F_DO_1_sel = '1' else clk62p5;
+LVDS0_D <= EXT_CLK when LVDS0_sel = '1' else clk62p5;
+LVDS1_D <= EXT_CLK when LVDS1_sel = '1' else clk62p5;
+
 io1V8_vio_inst : io1V8_vio
 PORT MAP (
     clk => sysclk,
-    probe_in0(0) => PANEL_F_DI_0,
-    probe_in1(0) => PANEL_F_DI_1,
-    probe_in2(0) => LVDS0_R,
-    probe_in3(0) => LVDS1_R,
-    probe_out0(0) => PANEL_F_DO_0,
-    probe_out1(0) => PANEL_F_DO_1,
+    probe_in0 => PANEL_F_DI_0_freq,
+    probe_in1 => PANEL_F_DI_1_freq,
+    probe_in2 => LVDS0_freq,
+    probe_in3 => LVDS1_freq,
+    probe_out0(0) => PANEL_F_DO_0_sel,
+    probe_out1(0) => PANEL_F_DO_1_sel,
     probe_out2(0) => LVDS0_DIR,
     probe_out3(0) => LVDS1_DIR,
-    probe_out4(0) => LVDS0_D,
-    probe_out5(0) => LVDS1_D
+    probe_out4(0) => LVDS0_sel,
+    probe_out5(0) => LVDS1_sel
 );
   
   
@@ -614,6 +734,7 @@ port map(
     sysclk => sysclk,
     testclk_p => EXT_CLK_P,
     testclk_n => EXT_CLK_N,
+    clk_o => EXT_CLK,
     freq_o => ext_clk_freq
 );
 
