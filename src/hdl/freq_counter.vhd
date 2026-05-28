@@ -13,6 +13,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity freq_counter is
+generic (
+    CTR_SIZE : positive := 8192
+    );
 port (
     reset           : in  std_logic;
     refclk          : in  std_logic;
@@ -26,7 +29,8 @@ architecture rtl of freq_counter is
 subtype uint32_t is unsigned(31 downto 0);
 type uint32_array is array(natural range <>) of uint32_t;
 
-signal ref_cntr        : integer range 2**13-1 downto 0;
+signal ref_cntr        : integer range 0 to CTR_SIZE-1;
+
 signal ref_trigger     : std_logic;
 signal trigger         : std_logic;
 signal clk_cntr        : unsigned(31 downto 0);
@@ -49,7 +53,7 @@ begin
             ref_cntr    <= 0;
             ref_trigger <= '1';
         else
-            if (ref_cntr = 2**13-1) then
+            if (ref_cntr = CTR_SIZE-1) then
                 ref_cntr    <= 0;
                 ref_trigger <= '1';
             else

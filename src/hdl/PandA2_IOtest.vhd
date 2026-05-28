@@ -147,10 +147,10 @@ Port (
 --    SFP4_RX_LOS     : in  std_logic;
     
     -- White Rabbit clocking control
---    PLL25DAC_SCLK   : out std_logic;
---    PLL25DAC_DIN    : out std_logic;
---    PLL25DAC_2_SYNC : out std_logic;
---    PLL25DAC_1_SYNC : out std_logic;
+    PLL25DAC_SCLK   : out std_logic;
+    PLL25DAC_DIN    : out std_logic;
+    PLL25DAC_2_SYNC : out std_logic;
+    PLL25DAC_1_SYNC : out std_logic;
     
     LVDS0_DIR       : out std_logic;
     LVDS1_DIR       : out std_logic;
@@ -258,6 +258,11 @@ signal PANEL_F_I_1_freq : std_logic_vector(31 downto 0);
 signal PANEL_F_O_0_sel : std_logic;
 signal PANEL_F_O_1_sel : std_logic;
 
+signal dac_pd : std_logic_vector(1 downto 0);
+signal dac_val : std_logic_vector(15 downto 0);
+signal dac_ws : std_logic_vector(1 downto 0);
+signal dac1_ws, dac2_ws : std_logic;
+signal dac_sync : std_logic_vector(1 downto 0);
 
 begin
 
@@ -739,6 +744,9 @@ port map(
 );
 
 wr_clk_inst : entity work.non_MGT_clock_test
+generic map(
+    CTR_SIZE => 125e6
+    )
 port map(
     sysclk => sysclk,
     testclk_p => MGT_WR_IN1_P,
@@ -747,12 +755,15 @@ port map(
 );
     
 clk20_ctr: entity work.freq_counter
-    port map(
-        reset => '0',
-        refclk => sysclk,
-        test_clock => CLK20_VCXO,
-        freq_out => clk20_freq
-        );    
+generic map(
+    CTR_SIZE => 125e6
+)
+port map(
+    reset => '0',
+    refclk => sysclk,
+    test_clock => CLK20_VCXO,
+    freq_out => clk20_freq
+    );    
         
  clk_vio_inst : clock_vio
   PORT MAP (
@@ -773,7 +784,38 @@ clk20_ctr: entity work.freq_counter
     probe_in13 => wr_clk_freq,
     probe_in14 => clk20_freq,
     probe_out0(0) => CLK_MUX0_SEL,
-    probe_out1(0) => CLK_MUX1_SEL
-  );       
+    probe_out1(0) => CLK_MUX1_SEL,
+    probe_out2(0) => dac1_ws,
+    probe_out5(0) => dac2_ws,
+    probe_out3 => dac_pd,
+    probe_out4 => dac_val
+  );
+
+ad5662_inst: entity work.ad5662_if
+port map(
+    clk_i => sysclk,
+    pd_i => dac_pd,
+    val_i=> dac_val,
+    ws_i => dac_ws,
+    syncn_o => dac_sync,
+    sclk_o => PLL25DAC_SCLK,
+    sdout_o => PLL25DAC_DIN
+    );
+    
+    dac_ws(0) <= dac1_ws;
+    dac_ws(1) <= dac2_ws;
+    PLL25DAC_1_SYNC <= dac_sync(0);
+    PLL25DAC_2_SYNC <= dac_sync(1);
+    
+dac_ila : ila_0
+PORT MAP (
+	clk => sysclk,
+	probe0(0) => PLL25DAC_SCLK, 
+	probe1(0) => PLL25DAC_DIN, 
+	probe2(0) => PLL25DAC_1_SYNC, 
+	probe3(0) => PLL25DAC_2_SYNC, 
+	probe4 => dac_sync,
+	probe5 => dac_ws
+);
 
 end Behavioral;

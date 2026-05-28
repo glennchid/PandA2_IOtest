@@ -5,6 +5,9 @@ library UNISIM;
 use UNISIM.VComponents.all;
 
 entity non_MGT_clock_test is
+    generic (
+    CTR_SIZE : positive := 8192
+    );
     Port ( sysclk : in STD_LOGIC;
            testclk_p : in STD_LOGIC;
            testclk_n : in STD_LOGIC;
@@ -29,6 +32,9 @@ IBUFDS_inst : IBUFDS
 
   
 clk_ctr: entity work.freq_counter
+    generic map(
+    CTR_SIZE => 125e6
+    )
     port map(
         reset => '0',
         refclk => sysclk,
